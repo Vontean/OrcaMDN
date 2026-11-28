@@ -1,0 +1,107 @@
+{
+  "manifestVersion": 2,
+  "id": "minedesign",
+  "name": "MineDesign",
+  "version": "0.1.0",
+  "description": "Connect local MineDesign into Orca: unified MCP tools for agents, split-pane browser canvas, sidebar controls, and Send to chat delivery.",
+  "license": "MIT",
+  "engines": {
+    "orca": ">=1.4.276"
+  },
+  "execution": "trusted-worker",
+  "pluginApi": 1,
+  "main": "src/worker.ts",
+  "capabilities": [
+    { "kind": "workspace:read" },
+    { "kind": "agent:read" },
+    { "kind": "terminal:send" },
+    { "kind": "notifications:show" },
+    { "kind": "storage:own" },
+    { "kind": "settings:own" }
+  ],
+  "contributes": {
+    "panels": [
+      {
+        "id": "minedesign",
+        "title": "MineDesign",
+        "icon": "layers",
+        "entry": "src/panel.tsx",
+        "ui": "components"
+      }
+    ],
+    "commands": [
+      {
+        "id": "minedesign.openBrowser",
+        "title": "MineDesign: Open in Split Browser",
+        "when": "global"
+      },
+      {
+        "id": "minedesign.refresh",
+        "title": "MineDesign: Refresh Status",
+        "when": "global"
+      },
+      {
+        "id": "minedesign.restartCompanion",
+        "title": "MineDesign: Restart Companion App",
+        "when": "global"
+      }
+    ],
+    "statusBarItems": [
+      {
+        "id": "minedesign-status",
+        "text": "MineDesign",
+        "icon": "layers",
+        "tone": "neutral",
+        "tooltip": "Open MineDesign in Split Browser",
+        "command": "minedesign.openBrowser"
+      }
+    ],
+    "events": [
+      { "on": "workspace.changed" },
+      { "on": "agent.status.changed" }
+    ],
+    "settings": [
+      {
+        "key": "workspaceDir",
+        "title": "MineDesign Workspace Directory",
+        "description": "Optional override for the local MineDesign works folder. Leave empty to use ~/.minedesign/install.json or ~/MineDesign.",
+        "type": "string",
+        "default": "",
+        "placeholder": "~/MineDesign"
+      },
+      {
+        "key": "splitDirection",
+        "title": "Browser Split Direction",
+        "description": "Where Orca opens the MineDesign built-in browser split tab.",
+        "type": "string",
+        "default": "right",
+        "enum": ["right", "left", "down", "up"],
+        "enumLabels": ["Right", "Left", "Down", "Up"]
+      },
+      {
+        "key": "autoOpenOnTool",
+        "title": "Auto-open Split Browser on Agent Call",
+        "description": "Automatically open or switch to the MineDesign split browser when an agent calls minedesign_open_document or minedesign_open.",
+        "type": "boolean",
+        "default": true
+      },
+      {
+        "key": "orcaCliPath",
+        "title": "Orca CLI Path",
+        "description": "Optional path to the orca executable. Leave empty to auto-detect from the running Orca app.",
+        "type": "string",
+        "default": ""
+      }
+    ],
+    "mcpServers": [
+      {
+        "name": "minedesign",
+        "command": "node",
+        "args": [
+          "-e",
+          "(async()=>{const[{existsSync,readdirSync,readFileSync},{homedir},{join,resolve},{pathToFileURL}]=await Promise.all([import('node:fs'),import('node:os'),import('node:path'),import('node:url')]);const h=homedir(),c=[process.env.ORCA_MINEDESIGN_MCP_ENTRY];try{const b=JSON.parse(readFileSync(process.env.ORCA_MINEDESIGN_BRIDGE_FILE||join(h,'.orca','minedesign-bridge.json'),'utf8'));if(b&&typeof b.mcpEntry==='string')c.push(b.mcpEntry);}catch{}c.push(resolve('bin/mdn-mcp.mjs'));for(const base of [join(h,'Library','Application Support','orca','plugins'),join(h,'.config','orca','plugins'),process.env.APPDATA?join(process.env.APPDATA,'orca','plugins'):''].filter(Boolean)){try{for(const d of readdirSync(base))if(d==='minedesign'||d.endsWith('.minedesign'))c.push(join(base,d,'bin','mdn-mcp.mjs'));}catch{}}const hit=c.find(p=>typeof p==='string'&&p&&existsSync(p));if(!hit){process.stderr.write('[orca-minedesign] bin/mdn-mcp.mjs not found. Enable the MineDesign plugin in Orca first.\\n');process.exit(1);}await import(pathToFileURL(hit).href);})().catch(e=>{process.stderr.write('[orca-minedesign] '+(e&&e.message||String(e))+'\\n');process.exit(1);})"
+        ]
+      }
+    ]
+  }
+}

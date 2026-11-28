@@ -1,0 +1,14 @@
+{
+  "name": "orca-minedesign",
+  "version": "0.1.0",
+  "private": true,
+  "type": "module",
+  "license": "MIT",
+  "scripts": {
+    "test:node": "node --test src/*.test.mjs",
+    "test:orca": "orca plugin test . --json",
+    "check": "orca plugin check . --json",
+    "validate": "orca plugin validate . --json",
+    "types": "orca plugin types . --json"
+  }
+}
